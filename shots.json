@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover-siege.jpg", "query": "?shot=cover&steps=204&det=186" },
+  { "name": "2-build-bridge.jpg", "query": "?shot=build" },
+  { "name": "3-bridge-snaps.jpg", "query": "?shot=collapse&steps=214" },
+  { "name": "4-contract-met.jpg", "query": "?shot=result&steps=570" }
+]
