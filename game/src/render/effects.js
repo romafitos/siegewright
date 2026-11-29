@@ -68,7 +68,12 @@ export function createEffects(seed = 7) {
       const kn = (peak / 10 + 40).toFixed(0);
       label(origin, `BLAST ${kn} kN`, '#ffb347', true);
       log(owner === 'keep' ? `Keep powder store blew: ${kn} kN` : `Powder keg fired: ${kn} kN`, '#ffb347');
-      flashes.push({ x: origin.x, y: origin.y, r: radius * 0.55, age: 0, life: 22 });
+      flashes.push({ x: origin.x, y: origin.y, r: radius * 0.8, age: 0, life: 40 }); // fireball that lingers
+      for (let i = 0; i < 26; i++) {
+        const a = rng.range(Math.PI * 1.05, Math.PI * 1.95);
+        const s = rng.range(4, 12);
+        spawn({ kind: 'splinter', x: origin.x, y: origin.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rng.range(3, 8), rot: rng.range(0, 6.28), spin: rng.range(-0.3, 0.3), life: rng.range(60, 110), age: 0, color: i % 2 ? SPLINTER.timber : SPLINTER.stone });
+      }
       rings.push({ x: origin.x, y: origin.y, r: 10, max: radius, age: 0, life: 30, color: '#ffd28a' });
       rings.push({ x: origin.x, y: origin.y, r: 6, max: radius * 0.7, age: 0, life: 20, color: '#fff3d0' });
       for (let i = 0; i < 40; i++) {
@@ -97,15 +102,17 @@ export function createEffects(seed = 7) {
 }
 
 export function drawEffects(ctx, fx) {
+  ctx.globalCompositeOperation = 'lighter'; // fireballs add light to whatever is behind them
   for (const f of fx.flashes) {
     const k = 1 - f.age / f.life;
-    const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * (1 + f.age / 10));
+    const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * (1 + f.age / 25));
     g.addColorStop(0, `rgba(255,250,220,${0.95 * k})`);
     g.addColorStop(0.35, `rgba(255,190,80,${0.8 * k})`);
     g.addColorStop(1, 'rgba(255,120,40,0)');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1 + f.age / 10), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1 + f.age / 25), 0, Math.PI * 2); ctx.fill();
   }
+  ctx.globalCompositeOperation = 'source-over';
   for (const p of fx.particles) {
     const k = 1 - p.age / p.life;
     ctx.globalAlpha = p.kind === 'dust' || p.kind === 'smoke' ? 0.55 * k : Math.min(1, k * 1.6);
